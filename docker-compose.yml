@@ -1,9 +1,63 @@
 # 
 # docker-compose.yml — определяет сервисы для разработки и тестирования.
 
-Что нужно сделать:
-  - Настроить сервисы для:
-      - PostgreSQL (или MySQL) с начальной базой.
-      - Приложения Spring Boot (если нужно).
-  - Открыть нужные порты (например, 5432, 8080).
-  - Настроить volume для хранения данных БД.
+#Что нужно сделать:
+#  - Настроить сервисы для:
+#      - PostgreSQL (или MySQL) с начальной базой.
+#      - Приложения Spring Boot (если нужно).
+#  - Открыть нужные порты (например, 5432, 8080).
+#  - Настроить volume для хранения данных БД.
+
+version: '3.8'
+
+# Сеть для взаимодействия сервисов приложения
+networks:
+  backend:
+    driver: bridge
+
+services:
+  bank-service:
+    build: .
+    image: bank-rest-service
+    container_name: bank-rest-service
+    ports:
+      - 8080:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure:2
+    volumes:
+      - ./logs/bank-service:/core/bank-service/logs/application.log
+    networks:
+      - backend
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 45s
+      retries: 3
+      start_period: 50s
+
+  db:
+    image: postgres:16.1
+    container_name: bank-db
+    volumes:
+      - bank_db:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    restart: on-failure:3
+    environment:
+      POSTGRES_DB: bank_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "admin", "-d", "bank_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - backend
+
+volumes:
+  bank_db:
+

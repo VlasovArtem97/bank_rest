@@ -1,8 +1,184 @@
-<!--
-pom.xml — файл для управления зависимостями проекта.
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-Что нужно сделать:
-- Указать зависимости: Spring Boot Starter Web, Spring Security, Spring Data JPA, Liquibase, JWT, Swagger, PostgreSQL/MySQL.
-- Установить Java 17+ как используемую версию.
-- Добавить плагины для компиляции и сборки (например, spring-boot-maven-plugin).
--->
+    <!--    Проект на основе Spring boot-->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>EM</groupId>
+    <artifactId>bank-rest</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!--        Версия для lombok-->
+        <lombok.version>1.18.40</lombok.version>
+        <!--        Версия для logbook-->
+        <zalando.version>4.0.3</zalando.version>
+        <!--        Версия для компилятора -->
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+<!--        Версия для jjwt-->
+        <jjwt-api.version>0.13.0</jjwt-api.version>
+<!--        Версия для springdoc-->
+        <springdoc.version>2.5.0</springdoc.version>
+<!--        Место хранения openapi-->
+        <dir.openapi>docs</dir.openapi>
+<!--        Версия для openapi-generator-maven-plugin-->
+        <openapi-generator.version>6.6.0</openapi-generator.version>
+
+    </properties>
+
+        <dependencies>
+            <!--Добавляем lombok-->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <optional>true</optional>
+            </dependency>
+
+            <!--        Добавляем logbook для логирование http запросов-->
+            <dependency>
+                <groupId>org.zalando</groupId>
+                <artifactId>logbook-spring-boot-starter</artifactId>
+                <version>${zalando.version}</version>
+            </dependency>
+
+<!--            Добавляем Actuator для монитринга состояния сервиса-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-actuator</artifactId>
+            </dependency>
+
+<!--            Добавляем Validation для проверки входных данных-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-validation</artifactId>
+            </dependency>
+
+<!--            Добавляем SBSW для быстрой настройки веб приложения и Rest Api-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-web</artifactId>
+            </dependency>
+
+<!--            Добавляем liquibase для миграций базы данных-->
+            <dependency>
+                <groupId>org.liquibase</groupId>
+                <artifactId>liquibase-core</artifactId>
+            </dependency>
+
+<!--            Доабвляем Spring security для аутентификации и авторизации-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-security</artifactId>
+            </dependency>
+
+<!--            Добавляем JPA для работы с базой данных через java-объекты-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-jpa</artifactId>
+            </dependency>
+
+<!--            Добавляем базу данных -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <scope>runtime</scope>
+            </dependency>
+
+<!--            Добавляем JWT для генерации токенов-->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+            </dependency>
+
+<!--            Добавляем Swagger (springdoc) для документирования-->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Jackson YAML для преобразования JSON → YAML -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.dataformat</groupId>
+                <artifactId>jackson-dataformat-yaml</artifactId>
+            </dependency>
+
+        </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!--                Настройка компилятора-->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <source>${maven.compiler.source}</source>
+                        <target>${maven.compiler.target}</target>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>pre-integration-test</id>
+                            <goals><goal>start</goal></goals>
+                        </execution>
+                        <execution>
+                            <id>post-integration-test</id>
+                            <goals><goal>stop</goal></goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.openapitools</groupId>
+                    <artifactId>openapi-generator-maven-plugin</artifactId>
+                    <version>${openapi-generator.version}</version>
+                    <executions>
+                        <execution>
+                            <phase>integration-test</phase>
+                            <goals><goal>generate</goal></goals>
+                            <configuration>
+                                <inputSpec>http://localhost:8080/bank/api-docs</inputSpec>
+                                <generatorName>openapi-yaml</generatorName>
+                                <output>${dir.openapi}</output>
+                                <outputFile>openapi.yaml</outputFile>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <!--&lt;!&ndash;-->
+    <!--pom.xml — файл для управления зависимостями проекта.-->
+
+    <!--Что нужно сделать:-->
+    <!-- - Указать зависимости: Spring Boot Starter Web, Spring Security, Spring Data JPA, Liquibase, JWT, Swagger, PostgreSQL/MySQL.-->
+    <!-- - Установить Java 17+ как используемую версию.-->
+    <!-- - Добавить плагины для компиляции и сборки (например, spring-boot-maven-plugin).-->
+    <!--&ndash;&gt;-->
+</project>

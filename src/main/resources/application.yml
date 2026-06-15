@@ -1,8 +1,78 @@
 #
 # application.yml — главный конфигурационный файл Spring Boot.
 
-Что нужно сделать:
-  - Указать настройки подключения к базе данных.
-  - Указать порт приложения.
-  - Настроить параметры безопасности и JWT.
-  - Включить Swagger UI.
+#Что нужно сделать:
+#  - Указать настройки подключения к базе данных.
+#  - Указать порт приложения.
+#  - Настроить параметры безопасности и JWT.
+#  - Включить Swagger UI.
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name:
+      bank-service
+  datasource:
+    url: jdbc:postgresql://db:5432/bank_db
+    username: admin
+    password: password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 180000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  liquibase:
+    enabled: true
+    change-log: classpath:db/migration/bank-schema.yaml
+
+springdoc:
+  api-docs:
+    path: /bank/api-docs
+    enabled: true
+  swagger-ui:
+    path: /bank/swagger-ui.html
+    enabled: true
+    tags-sort-by: name
+    operations-sort-by: method
+  info:
+    title: Документация по bank_rest
+    description: Автоматическая генерация через код
+    version: 1.0.0
+  paths-to-match: /api/**
+  cache:
+    disabled: true
+
+logging:
+  file:
+    name: /core/bank-service/logs
+  level:
+    root: INFO
+    test.account: DEBUG
+    org.springframework.orm.jpa: INFO
+    org.springframework.transaction: INFO
+    org.springframework.transaction.interceptor: TRACE
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.zalando.logbook: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
